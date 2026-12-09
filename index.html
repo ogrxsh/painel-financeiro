@@ -1,0 +1,969 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Financeiro — Pessoal &amp; Projetos</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-hover: #1f6feb;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.14);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.14);
+      --amber: #d29922;
+      --amber-bg: rgba(210, 153, 34, 0.14);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button,
+    .file-label {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover,
+    .file-label:hover {
+      background: #28313d;
+      border-color: #484f58;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    button.danger {
+      background: transparent;
+      border-color: rgba(248, 81, 73, 0.45);
+      color: #ff7b72;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    button.danger:hover {
+      background: var(--red-bg);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .pos {
+      color: var(--green);
+    }
+
+    .neg {
+      color: var(--red);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .checkbox-field {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+    }
+
+    .checkbox-field input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .list-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-pessoal {
+      background: rgba(47, 129, 247, 0.14);
+      color: #79c0ff;
+      border-color: rgba(47, 129, 247, 0.35);
+    }
+
+    .badge-projetos {
+      background: rgba(163, 113, 247, 0.14);
+      color: #d2a8ff;
+      border-color: rgba(163, 113, 247, 0.35);
+    }
+
+    .badge-pago {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: rgba(63, 185, 80, 0.35);
+    }
+
+    .badge-pendente {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(210, 153, 34, 0.35);
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .amount {
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 96px;
+      text-align: right;
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .amount {
+        text-align: left;
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Painel Financeiro</h1>
+        <p>Entradas, Saídas (Pessoal &amp; Projetos) e Gastos Fixos — salvo em localStorage</p>
+      </div>
+      <div class="actions-row">
+        <button type="button" id="btnExportJson">Exportar Backup JSON</button>
+        <label class="file-label" for="inputImportJson">
+          Importar JSON
+          <input type="file" id="inputImportJson" accept="application/json,.json" />
+        </label>
+        <button type="button" class="danger" id="btnClearAll">Limpar Tudo</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Resumo financeiro">
+      <div class="card">
+        <div class="card-label">Total de Entradas</div>
+        <div class="card-value pos" id="sumIncome">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Saídas Pessoais</div>
+        <div class="card-value neg" id="sumPersonal">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Saídas de Projetos</div>
+        <div class="card-value neg" id="sumProjects">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Saldo Líquido</div>
+        <div class="card-value" id="sumBalance">R$ 0,00</div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Navegação do painel">
+      <button type="button" class="tab-btn active" data-tab="lancamentos">Lançamentos</button>
+      <button type="button" class="tab-btn" data-tab="fixos">Gastos Fixos</button>
+    </nav>
+
+    <section id="tab-lancamentos" class="tab-panel active">
+      <div class="card">
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Novo Lançamento</h2>
+        <form id="txForm" class="form-grid">
+          <div class="field">
+            <label for="txType">Tipo</label>
+            <select id="txType" required>
+              <option value="entrada">Entrada (Conta Principal)</option>
+              <option value="saida">Saída</option>
+            </select>
+          </div>
+          <div class="field" id="txScopeWrap">
+            <label for="txScope">Área da Saída</label>
+            <select id="txScope">
+              <option value="Pessoal">Pessoal</option>
+              <option value="Projetos">Projetos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txDesc">Descrição</label>
+            <input type="text" id="txDesc" placeholder="Ex.: Salário, Mercado, API" required />
+          </div>
+          <div class="field">
+            <label for="txAmount">Valor (R$)</label>
+            <input type="number" id="txAmount" step="0.01" min="0.01" placeholder="0,00" required />
+          </div>
+          <div class="field">
+            <label for="txDate">Data</label>
+            <input type="date" id="txDate" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="primary">Adicionar Lançamento</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 12px;">
+          <h2 style="font-size: 1rem;">Histórico de Lançamentos</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <select id="filterType" aria-label="Filtrar por tipo">
+              <option value="all">Todos os tipos</option>
+              <option value="entrada">Apenas Entradas</option>
+              <option value="saida">Apenas Saídas</option>
+            </select>
+            <select id="filterScope" aria-label="Filtrar por área">
+              <option value="all">Todas as áreas</option>
+              <option value="Pessoal">Pessoal</option>
+              <option value="Projetos">Projetos</option>
+            </select>
+          </div>
+        </div>
+        <div id="txList" class="list-wrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-fixos" class="tab-panel">
+      <div class="card">
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Novo Gasto Fixo</h2>
+        <form id="fixedForm" class="form-grid">
+          <div class="field">
+            <label for="fixedDesc">Descrição</label>
+            <input type="text" id="fixedDesc" placeholder="Ex.: Internet, Academia, Hospedagem" required />
+          </div>
+          <div class="field">
+            <label for="fixedScope">Área</label>
+            <select id="fixedScope">
+              <option value="Pessoal">Pessoal</option>
+              <option value="Projetos">Projetos</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fixedAmount">Valor (R$)</label>
+            <input type="number" id="fixedAmount" step="0.01" min="0.01" placeholder="0,00" required />
+          </div>
+          <div class="field">
+            <label for="fixedDay">Dia do Vencimento (opcional)</label>
+            <input type="number" id="fixedDay" min="1" max="31" placeholder="Ex.: 10 (ou deixe vazio)" />
+          </div>
+          <div class="field checkbox-field">
+            <input type="checkbox" id="fixedNoDueDate" />
+            <label for="fixedNoDueDate" style="color: var(--text);">Sem data fixa</label>
+          </div>
+          <div class="field">
+            <button type="submit" class="primary">Salvar Gasto Fixo</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 12px;">
+          <h2 style="font-size: 1rem;">Gastos Fixos Mensais</h2>
+          <div id="fixedSummaryText" style="font-size: 0.85rem; color: var(--muted);"></div>
+        </div>
+        <div id="fixedList" class="list-wrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="status-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "painel_financeiro_state_v1";
+
+      const defaultState = {
+        transactions: [],
+        fixedExpenses: []
+      };
+
+      let state = loadState();
+
+      const els = {
+        sumIncome: document.getElementById("sumIncome"),
+        sumPersonal: document.getElementById("sumPersonal"),
+        sumProjects: document.getElementById("sumProjects"),
+        sumBalance: document.getElementById("sumBalance"),
+        txForm: document.getElementById("txForm"),
+        txType: document.getElementById("txType"),
+        txScopeWrap: document.getElementById("txScopeWrap"),
+        txScope: document.getElementById("txScope"),
+        txDesc: document.getElementById("txDesc"),
+        txAmount: document.getElementById("txAmount"),
+        txDate: document.getElementById("txDate"),
+        filterType: document.getElementById("filterType"),
+        filterScope: document.getElementById("filterScope"),
+        txList: document.getElementById("txList"),
+        fixedForm: document.getElementById("fixedForm"),
+        fixedDesc: document.getElementById("fixedDesc"),
+        fixedScope: document.getElementById("fixedScope"),
+        fixedAmount: document.getElementById("fixedAmount"),
+        fixedDay: document.getElementById("fixedDay"),
+        fixedNoDueDate: document.getElementById("fixedNoDueDate"),
+        fixedList: document.getElementById("fixedList"),
+        fixedSummaryText: document.getElementById("fixedSummaryText"),
+        btnExportJson: document.getElementById("btnExportJson"),
+        inputImportJson: document.getElementById("inputImportJson"),
+        btnClearAll: document.getElementById("btnClearAll"),
+        toast: document.getElementById("toast")
+      };
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        window.clearTimeout(showToast._timer);
+        showToast._timer = window.setTimeout(() => {
+          els.toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultState };
+          const parsed = JSON.parse(raw);
+          return {
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : []
+          };
+        } catch (err) {
+          return { ...defaultState };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast("Erro ao salvar no localStorage.");
+        }
+      }
+
+      function formatBRL(value) {
+        const num = Number(value) || 0;
+        return num.toLocaleString("pt-BR", {
+          style: "currency",
+          currency: "BRL"
+        });
+      }
+
+      function formatDateBR(isoDate) {
+        if (!isoDate) return "";
+        const parts = String(isoDate).split("-");
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function uid() {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      function setDefaultDate() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        els.txDate.value = `${yyyy}-${mm}-${dd}`;
+      }
+
+      function syncScopeVisibility() {
+        const isExpense = els.txType.value === "saida";
+        els.txScopeWrap.style.display = isExpense ? "flex" : "none";
+      }
+
+      function syncFixedDayInput() {
+        if (els.fixedNoDueDate.checked) {
+          els.fixedDay.value = "";
+          els.fixedDay.disabled = true;
+        } else {
+          els.fixedDay.disabled = false;
+        }
+      }
+
+      function renderSummary() {
+        let income = 0;
+        let personal = 0;
+        let projects = 0;
+
+        for (const item of state.transactions) {
+          const val = Number(item.amount) || 0;
+          if (item.type === "entrada") {
+            income += val;
+          } else if (item.type === "saida") {
+            if (item.scope === "Projetos") {
+              projects += val;
+            } else {
+              personal += val;
+            }
+          }
+        }
+
+        const balance = income - (personal + projects);
+
+        els.sumIncome.textContent = formatBRL(income);
+        els.sumPersonal.textContent = formatBRL(personal);
+        els.sumProjects.textContent = formatBRL(projects);
+        els.sumBalance.textContent = formatBRL(balance);
+        els.sumBalance.className = `card-value ${balance >= 0 ? "pos" : "neg"}`;
+      }
+
+      function renderTransactions() {
+        const typeFilter = els.filterType.value;
+        const scopeFilter = els.filterScope.value;
+
+        const filtered = state.transactions.filter((item) => {
+          if (typeFilter !== "all" && item.type !== typeFilter) return false;
+          if (scopeFilter !== "all") {
+            if (item.type !== "saida" || item.scope !== scopeFilter) return false;
+          }
+          return true;
+        });
+
+        els.txList.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-msg";
+          empty.textContent = "Nenhum lançamento encontrado para o filtro selecionado.";
+          els.txList.appendChild(empty);
+          return;
+        }
+
+        for (const item of filtered) {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const main = document.createElement("div");
+          main.className = "item-main";
+
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = item.description;
+
+          const meta = document.createElement("div");
+          meta.className = "item-meta";
+
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = formatDateBR(item.date);
+          meta.appendChild(dateSpan);
+
+          if (item.type === "entrada") {
+            const accSpan = document.createElement("span");
+            accSpan.textContent = "Conta Principal";
+            meta.appendChild(accSpan);
+          } else {
+            const badge = document.createElement("span");
+            badge.className = `badge ${item.scope === "Projetos" ? "badge-projetos" : "badge-pessoal"}`;
+            badge.textContent = item.scope || "Pessoal";
+            meta.appendChild(badge);
+          }
+
+          main.appendChild(title);
+          main.appendChild(meta);
+
+          const right = document.createElement("div");
+          right.className = "item-right";
+
+          const amount = document.createElement("div");
+          amount.className = `amount ${item.type === "entrada" ? "pos" : "neg"}`;
+          const prefix = item.type === "entrada" ? "+ " : "- ";
+          amount.textContent = `${prefix}${formatBRL(item.amount)}`;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Excluir";
+          delBtn.addEventListener("click", () => {
+            state.transactions = state.transactions.filter((t) => t.id !== item.id);
+            saveState();
+            renderAll();
+            showToast("Lançamento removido.");
+          });
+
+          right.appendChild(amount);
+          right.appendChild(delBtn);
+
+          row.appendChild(main);
+          row.appendChild(right);
+          els.txList.appendChild(row);
+        }
+      }
+
+      function renderFixedExpenses() {
+        els.fixedList.innerHTML = "";
+
+        let totalFixed = 0;
+        let paidFixed = 0;
+
+        for (const fx of state.fixedExpenses) {
+          const val = Number(fx.amount) || 0;
+          totalFixed += val;
+          if (fx.paid) paidFixed += val;
+        }
+
+        els.fixedSummaryText.textContent = `Total: ${formatBRL(totalFixed)} | Pago: ${formatBRL(paidFixed)} | Pendente: ${formatBRL(totalFixed - paidFixed)}`;
+
+        if (state.fixedExpenses.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-msg";
+          empty.textContent = "Nenhum gasto fixo cadastrado.";
+          els.fixedList.appendChild(empty);
+          return;
+        }
+
+        for (const fx of state.fixedExpenses) {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const main = document.createElement("div");
+          main.className = "item-main";
+
+          const title = document.createElement("div");
+          title.className = "item-title";
+          title.textContent = fx.description;
+
+          const meta = document.createElement("div");
+          meta.className = "item-meta";
+
+          const scopeBadge = document.createElement("span");
+          scopeBadge.className = `badge ${fx.scope === "Projetos" ? "badge-projetos" : "badge-pessoal"}`;
+          scopeBadge.textContent = fx.scope || "Pessoal";
+          meta.appendChild(scopeBadge);
+
+          const statusBadge = document.createElement("span");
+          statusBadge.className = `badge ${fx.paid ? "badge-pago" : "badge-pendente"}`;
+          statusBadge.textContent = fx.paid ? "Pago" : "Pendente";
+          meta.appendChild(statusBadge);
+
+          const dueSpan = document.createElement("span");
+          if (fx.noDueDate || !fx.dueDay) {
+            dueSpan.textContent = "Sem data fixa";
+          } else {
+            dueSpan.textContent = `Vence todo dia ${String(fx.dueDay).padStart(2, "0")}`;
+          }
+          meta.appendChild(dueSpan);
+
+          main.appendChild(title);
+          main.appendChild(meta);
+
+          const right = document.createElement("div");
+          right.className = "item-right";
+
+          const amount = document.createElement("div");
+          amount.className = "amount neg";
+          amount.textContent = formatBRL(fx.amount);
+
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "small";
+          toggleBtn.textContent = fx.paid ? "Marcar Pendente" : "Marcar Pago";
+          toggleBtn.addEventListener("click", () => {
+            fx.paid = !fx.paid;
+            saveState();
+            renderFixedExpenses();
+            showToast(fx.paid ? "Gasto fixo marcado como pago." : "Gasto fixo marcado como pendente.");
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "danger";
+          delBtn.textContent = "Excluir";
+          delBtn.addEventListener("click", () => {
+            state.fixedExpenses = state.fixedExpenses.filter((item) => item.id !== fx.id);
+            saveState();
+            renderFixedExpenses();
+            showToast("Gasto fixo removido.");
+          });
+
+          right.appendChild(amount);
+          right.appendChild(toggleBtn);
+          right.appendChild(delBtn);
+
+          row.appendChild(main);
+          row.appendChild(right);
+          els.fixedList.appendChild(row);
+        }
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderTransactions();
+        renderFixedExpenses();
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          const panel = document.getElementById(`tab-${target}`);
+          if (panel) panel.classList.add("active");
+        });
+      });
+
+      els.txType.addEventListener("change", syncScopeVisibility);
+      els.fixedNoDueDate.addEventListener("change", syncFixedDayInput);
+      els.filterType.addEventListener("change", renderTransactions);
+      els.filterScope.addEventListener("change", renderTransactions);
+
+      els.txForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const type = els.txType.value;
+        const scope = type === "saida" ? els.txScope.value : "Conta Principal";
+        const description = els.txDesc.value.trim();
+        const amount = parseFloat(els.txAmount.value);
+        const date = els.txDate.value;
+
+        if (!description || Number.isNaN(amount) || amount <= 0 || !date) {
+          showToast("Preencha descrição, valor maior que zero e data.");
+          return;
+        }
+
+        state.transactions.unshift({
+          id: uid(),
+          type,
+          scope,
+          description,
+          amount,
+          date
+        });
+
+        saveState();
+        renderAll();
+        els.txDesc.value = "";
+        els.txAmount.value = "";
+        els.txDesc.focus();
+        showToast("Lançamento salvo.");
+      });
+
+      els.fixedForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const description = els.fixedDesc.value.trim();
+        const scope = els.fixedScope.value;
+        const amount = parseFloat(els.fixedAmount.value);
+        const noDueDate = els.fixedNoDueDate.checked;
+        const rawDay = parseInt(els.fixedDay.value, 10);
+        const dueDay = !noDueDate && !Number.isNaN(rawDay) && rawDay >= 1 && rawDay <= 31 ? rawDay : null;
+
+        if (!description || Number.isNaN(amount) || amount <= 0) {
+          showToast("Informe descrição e valor válido para o gasto fixo.");
+          return;
+        }
+
+        state.fixedExpenses.push({
+          id: uid(),
+          description,
+          scope,
+          amount,
+          dueDay,
+          noDueDate: noDueDate || !dueDay,
+          paid: false
+        });
+
+        saveState();
+        renderFixedExpenses();
+        els.fixedDesc.value = "";
+        els.fixedAmount.value = "";
+        els.fixedDay.value = "";
+        els.fixedNoDueDate.checked = false;
+        syncFixedDayInput();
+        els.fixedDesc.focus();
+        showToast("Gasto fixo adicionado.");
+      });
+
+      els.btnExportJson.addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          transactions: state.transactions,
+          fixedExpenses: state.fixedExpenses
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `finflow-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON exportado.");
+      });
+
+      els.inputImportJson.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const nextTx = Array.isArray(parsed.transactions)
+              ? parsed.transactions
+              : Array.isArray(parsed["transações"])
+              ? parsed["transações"]
+              : [];
+            const nextFixed = Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : [];
+
+            state = {
+              transactions: nextTx,
+              fixedExpenses: nextFixed
+            };
+            saveState();
+            renderAll();
+            showToast("Backup importado com sucesso.");
+          } catch (err) {
+            showToast("Arquivo JSON inválido.");
+          }
+          els.inputImportJson.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      els.btnClearAll.addEventListener("click", () => {
+        if (!window.confirm("Deseja realmente apagar todos os lançamentos e gastos fixos salvos neste navegador?")) {
+          return;
+        }
+        state = { transactions: [], fixedExpenses: [] };
+        saveState();
+        renderAll();
+        showToast("Dados limpos.");
+      });
+
+      setDefaultDate();
+      syncScopeVisibility();
+      syncFixedDayInput();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+
