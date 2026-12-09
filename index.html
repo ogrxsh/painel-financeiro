@@ -398,6 +398,7 @@
     <nav class="tabs" aria-label="Navegação do painel">
       <button type="button" class="tab-btn active" data-tab="lancamentos">Lançamentos</button>
       <button type="button" class="tab-btn" data-tab="fixos">Gastos Fixos</button>
+      <button type="button" class="tab-btn" data-tab="relatorio">Relatório</button>
     </nav>
 
     <section id="tab-lancamentos" class="tab-panel active">
@@ -495,6 +496,26 @@
           <div id="fixedSummaryText" style="font-size: 0.85rem; color: var(--muted);"></div>
         </div>
         <div id="fixedList" class="list-wrap"></div>
+      </div>
+    </section>
+    <section id="tab-relatorio" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;margin-bottom:14px;">
+          <div><h2 style="font-size:1rem;">Relatório do Mês</h2><p style="font-size:0.82rem;color:var(--muted);">Entradas − Saídas − Fixos</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="month" id="repMonth" style="width:auto;" />
+            <select id="repFixMode" style="width:auto;"><option value="all">Todos os fixos</option><option value="paid">Só fixos pagos</option><option value="none">Sem fixos</option></select>
+          </div>
+        </div>
+        <div id="repBox" class="card" style="background:var(--surface-2);margin-bottom:12px;">
+          <div id="repTag" style="font-size:0.8rem;font-weight:700;">SUPERÁVIT DO MÊS</div>
+          <div id="repVal" style="font-size:1.6rem;font-weight:800;margin:4px 0;">R$ 0,00</div>
+          <div id="repDet" style="font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+        <div class="summary-grid">
+          <div class="card" style="background:var(--surface-2);"><div class="card-label">Total Pessoal (Saídas + Fixos)</div><div class="card-value" style="color:#79c0ff;" id="repPers">R$ 0,00</div></div>
+          <div class="card" style="background:var(--surface-2);"><div class="card-label">Total Projetos (Saídas + Fixos)</div><div class="card-value" style="color:#d2a8ff;" id="repProj">R$ 0,00</div></div>
+        </div>
       </div>
     </section>
   </div>
@@ -818,10 +839,45 @@
         }
       }
 
+      function renderReport() {
+        const mEl = document.getElementById("repMonth");
+        const fEl = document.getElementById("repFixMode");
+        if (!mEl.value) mEl.value = new Date().toISOString().slice(0, 7);
+        const m = mEl.value, fm = fEl.value;
+        let inc = 0, vP = 0, vPr = 0, fP = 0, fPr = 0;
+        for (const t of state.transactions) {
+          if (m && t.date && !String(t.date).startsWith(m)) continue;
+          const v = Number(t.amount) || 0;
+          if (t.type === "entrada") inc += v;
+          else if (t.scope === "Projetos") vPr += v;
+          else vP += v;
+        }
+        if (fm !== "none") {
+          for (const f of state.fixedExpenses) {
+            if (fm === "paid" && !f.paid) continue;
+            const v = Number(f.amount) || 0;
+            if (f.scope === "Projetos") fPr += v;
+            else fP += v;
+          }
+        }
+        const net = inc - (vP + vPr + fP + fPr), ok = net >= 0;
+        const box = document.getElementById("repBox"), tag = document.getElementById("repTag"), val = document.getElementById("repVal");
+        box.style.borderColor = ok ? "rgba(63,185,80,0.5)" : "rgba(248,81,73,0.5)";
+        tag.className = ok ? "pos" : "neg";
+        tag.textContent = ok ? "SUPERÁVIT NO PERÍODO" : "DÉFICIT NO PERÍODO";
+        val.className = ok ? "pos" : "neg";
+        val.textContent = (ok ? "+ " : "- ") + formatBRL(Math.abs(net));
+        document.getElementById("repDet").textContent = `Entradas: ${formatBRL(inc)} | Saídas: ${formatBRL(vP+vPr)} | Fixos: ${formatBRL(fP+fPr)}`;
+        document.getElementById("repPers").textContent = formatBRL(vP + fP);
+        document.getElementById("repProj").textContent = formatBRL(vPr + fPr);
+      }
+      document.getElementById("repMonth").addEventListener("change", renderReport);
+      document.getElementById("repFixMode").addEventListener("change", renderReport);
       function renderAll() {
         renderSummary();
         renderTransactions();
         renderFixedExpenses();
+        renderReport();
       }
 
       document.querySelectorAll(".tab-btn").forEach((btn) => {
